@@ -5,7 +5,7 @@ import { jwtVerify } from 'jose'
 const secretKey = process.env.AUTH_SECRET || "fallback-secret-for-development-only";
 const key = new TextEncoder().encode(secretKey);
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   
   if (path.startsWith('/admin') && !path.startsWith('/admin/login')) {

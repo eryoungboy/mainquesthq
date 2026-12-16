@@ -3,7 +3,7 @@ import { whatsappClient } from "@/lib/whatsapp";
 import { db } from "@/db";
 import { registrations, communicationsLog, settings } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { waitUntil } from "@vercel/functions";
+import { after } from "next/server";
 
 export async function getWhatsAppStatusAction() {
   return await whatsappClient.getStatusAndQR();
@@ -47,7 +47,7 @@ export async function sendBroadcastAction(prevState: any, formData: FormData) {
 
   if (targets.length === 0) return { error: "No recipients found for this audience." };
 
-  waitUntil(processBatchBroadcast(targets, message));
+  after(() => processBatchBroadcast(targets, message));
   
   return { success: `Broadcast started for ${targets.length} recipient(s). Check logs later.` };
 }

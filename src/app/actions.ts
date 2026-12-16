@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { registrations, communicationsLog, settings, adminUsers } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
-import { waitUntil } from "@vercel/functions";
+import { after } from "next/server";
 import { Resend } from "resend";
 import { TicketEmail } from "@/emails/TicketEmail";
 import { generateTicketImage } from "@/lib/ticket-image";
@@ -77,24 +77,26 @@ export async function submitRegistration(formData: FormData) {
       consent: true,
     }).returning({ id: registrations.id });
     
-    // Dispatch async email task so it doesn't block the UI
-    waitUntil(sendWelcomeEmail(
-      inserted.id,
-      validatedData.email,
-      validatedData.firstName,
-      validatedData.lastName,
-      ticketToken
-    ));
-    
-    waitUntil(sendWelcomeWhatsApp(
-      inserted.id,
-      phoneNormalized,
-      validatedData.firstName,
-      validatedData.lastName,
-      ticketToken
-    ));
-
-    waitUntil(sendAdminNotificationEmail(validatedData));
+    // Dispatch async tasks after response so they don't block the UI
+    after(async () => {
+      await Promise.allSettled([
+        sendWelcomeEmail(
+          inserted.id,
+          validatedData.email,
+          validatedData.firstName,
+          validatedData.lastName,
+          ticketToken
+        ),
+        sendWelcomeWhatsApp(
+          inserted.id,
+          phoneNormalized,
+          validatedData.firstName,
+          validatedData.lastName,
+          ticketToken
+        ),
+        sendAdminNotificationEmail(validatedData),
+      ]);
+    });
     
     return { success: true, ticketToken, firstName: validatedData.firstName };
   } catch (error: any) {
