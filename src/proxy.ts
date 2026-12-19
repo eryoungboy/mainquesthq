@@ -2,8 +2,10 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
 
-const secretKey = process.env.AUTH_SECRET || "fallback-secret-for-development-only";
-const key = new TextEncoder().encode(secretKey);
+function getKey() {
+  const secretKey = process.env.AUTH_SECRET || "fallback-secret-for-development-only";
+  return new TextEncoder().encode(secretKey);
+}
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
@@ -16,7 +18,7 @@ export async function proxy(request: NextRequest) {
     }
     
     try {
-      await jwtVerify(session, key, { algorithms: ["HS256"] });
+      await jwtVerify(session, getKey(), { algorithms: ["HS256"] });
       return NextResponse.next();
     } catch (err) {
       // Invalid or expired token
@@ -29,7 +31,7 @@ export async function proxy(request: NextRequest) {
     const session = request.cookies.get('admin_session')?.value;
     if (session) {
       try {
-        await jwtVerify(session, key, { algorithms: ["HS256"] });
+        await jwtVerify(session, getKey(), { algorithms: ["HS256"] });
         return NextResponse.redirect(new URL('/admin', request.url));
       } catch (err) {
         // Token is invalid, let them login

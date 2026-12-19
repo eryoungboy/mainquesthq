@@ -1,11 +1,12 @@
 export class WhatsAppClient {
-  private baseUrl: string;
-  private apiKey: string;
   private sessionName = "mainquest";
 
-  constructor() {
-    this.baseUrl = process.env.OPEN_WA_URL || "";
-    this.apiKey = process.env.OPEN_WA_API_KEY || "";
+  private get baseUrl(): string {
+    return process.env.OPEN_WA_URL || "";
+  }
+
+  private get apiKey(): string {
+    return process.env.OPEN_WA_API_KEY || "";
   }
 
   private async fetchOpenWa(endpoint: string, options: RequestInit = {}) {

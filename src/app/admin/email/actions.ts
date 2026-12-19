@@ -3,7 +3,9 @@ import { db } from "@/db";
 import { registrations, communicationsLog } from "@/db/schema";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY || "re_123");
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY || "re_123");
+}
 
 function wrapBroadcastEmailHtml(contentHtml: string): string {
   // In HTML emails, desktop webmail (especially Gmail) strips <style> tags in <head>.
@@ -83,7 +85,7 @@ export async function sendTestEmailAction(prevState: any, formData: FormData) {
     personalizedHtml = personalizedHtml.replace(/\{\{ticketUrl\}\}/gi, `${baseUrl}/ticket/sample`);
     personalizedHtml = personalizedHtml.replace(/\{\{dpUrl\}\}/gi, `${baseUrl}/dp`);
 
-    const { data, error } = await resend.emails.send({
+    const { data, error } = await getResend().emails.send({
       from: fromEmail,
       to: [testEmail],
       subject: `[TEST] ${emailSubject}`,
@@ -150,7 +152,7 @@ export async function sendEmailBroadcastAction(prevState: any, formData: FormDat
       });
 
       try {
-        const res = await resend.batch.send(emailBatch, { batchValidation: "permissive" });
+        const res = await getResend().batch.send(emailBatch, { batchValidation: "permissive" });
 
         if (res.error) {
           errorMessages.push(res.error.message);

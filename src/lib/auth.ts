@@ -1,19 +1,21 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-const secretKey = process.env.AUTH_SECRET || "fallback-secret-for-development-only";
-const key = new TextEncoder().encode(secretKey);
+function getKey() {
+  const secretKey = process.env.AUTH_SECRET || "fallback-secret-for-development-only";
+  return new TextEncoder().encode(secretKey);
+}
 
 export async function encrypt(payload: any) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("24h")
-    .sign(key);
+    .sign(getKey());
 }
 
 export async function decrypt(input: string): Promise<any> {
-  const { payload } = await jwtVerify(input, key, {
+  const { payload } = await jwtVerify(input, getKey(), {
     algorithms: ["HS256"],
   });
   return payload;

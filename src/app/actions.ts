@@ -13,7 +13,9 @@ import { generateTicketImage } from "@/lib/ticket-image";
 import QRCode from "qrcode";
 import * as ics from "ics";
 
-const resend = new Resend(process.env.RESEND_API_KEY || "re_123");
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY || "re_123");
+}
 
 const registrationSchema = z.object({
   firstName: z.string().min(1, "First name is required").max(100),
@@ -148,7 +150,7 @@ async function sendWelcomeEmail(registrationId: string, email: string, firstName
       content_type: "image/png"
     });
 
-    const { data, error } = await resend.emails.send({
+    const { data, error } = await getResend().emails.send({
       from: process.env.EMAIL_FROM || "MainQuest <hello@mainquesthq.com>",
       to: [email],
       subject: "You Have Joined The Quest",
@@ -223,7 +225,7 @@ async function sendAdminNotificationEmail(registrationData: any) {
       <p><strong>Location:</strong> ${city}, ${state}</p>
     `;
     
-    await resend.emails.send({
+    await getResend().emails.send({
       from: process.env.EMAIL_FROM || "MainQuest <hello@mainquesthq.com>",
       to: adminEmails,
       subject: `New Registration: ${firstName} ${lastName}`,

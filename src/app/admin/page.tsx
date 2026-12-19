@@ -4,6 +4,8 @@ import { desc } from "drizzle-orm";
 import Link from "next/link";
 import { signOutAction } from "./actions";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboard() {
   const allRegistrations = await db
     .select()
